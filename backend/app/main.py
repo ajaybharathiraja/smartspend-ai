@@ -53,7 +53,10 @@ def startup():
         db.add(User(name="Demo User",email="demo@smartspend.local",password_hash=hash_password("demo1234")))
     db.commit()
     if os.getenv("SEED_DEMO_DATA","").lower()=="true":
-        from backend.seed_demo import seed_demo_data
+        try:
+            from seed_demo import seed_demo_data
+        except ImportError:
+            from backend.seed_demo import seed_demo_data
         seed_demo_data(db)
     db.close()
 def txout(t):return {"id":t.id,"description":t.description,"merchant":t.merchant,"amount":str(t.amount),"kind":t.kind,"category":t.category.name if t.category else "Other","transaction_date":t.transaction_date.isoformat(),"payment_method":t.payment_method}
