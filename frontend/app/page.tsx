@@ -53,7 +53,7 @@ const CAT_ICON:Record<string,any>={
 };
 
 export default function App(){
-  const [user,setUser]=useState<{id:number;name:string;email:string}|null>(null),[authChecked,setAuthChecked]=useState(false),[authMode,setAuthMode]=useState<'login'|'register'>('login'),[authErr,setAuthErr]=useState('');
+  const [user,setUser]=useState<{id:number;name:string;email:string}|null>(null),[authChecked,setAuthChecked]=useState(false),[authMode,setAuthMode]=useState<'login'|'register'>('login'),[authErr,setAuthErr]=useState(''),[moreOpen,setMoreOpen]=useState(false);
   const [page,setPage]=useState('Dashboard'),[summary,setSummary]=useState<any>(null),[tx,setTx]=useState<Tx[]>([]),[budgets,setBudgets]=useState<any[]>([]),[goals,setGoals]=useState<any[]>([]),[cats,setCats]=useState<any[]>([]),[notes,setNotes]=useState<any[]>([]),[analytics,setAnalytics]=useState<any[]>([]),[error,setError]=useState(''),[search,setSearch]=useState(''),[catFilter,setCatFilter]=useState('All');
   const [show,setShow]=useState(false),[desc,setDesc]=useState(''),[amt,setAmt]=useState(''),[kind,setKind]=useState('expense'),[cat,setCat]=useState('Food'),[day,setDay]=useState(new Date().toISOString().slice(0,10));
   const [chat,setChat]=useState(''),[chatHistory,setChatHistory]=useState<{role:'user'|'assistant',text:string,agent?:string,error?:boolean}[]>([]),[aiLoading,setAiLoading]=useState(false);
@@ -175,7 +175,7 @@ export default function App(){
   if(!user)return <AuthView mode={authMode} setMode={(m:any)=>{setAuthMode(m);setAuthErr('')}} err={authErr} setErr={setAuthErr} onSuccess={(u:any,t:string)=>{localStorage.setItem('smartspend_token',t);setUser(u);load();}} call={call}/>;
 
   return (
-    <div className="min-h-screen pb-24 md:pb-10 relative">
+    <div className="min-h-screen pb-28 md:pb-10 relative">
       {/* Soft Blurred Pastel Orbs for Glassmorphism */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-purple-300/35 blur-3xl"/>
@@ -187,9 +187,9 @@ export default function App(){
       {/* Top Floating Glass Header */}
       <header className="sticky top-0 z-20 px-4 md:px-8 pt-4 pb-2">
         <div className="max-w-7xl mx-auto glass-nav rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm"><Sparkles size={18}/></div>
-            <span className="font-bold text-base tracking-tight">SmartSpend AI</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0"><Sparkles size={18}/></div>
+            <span className="font-bold text-sm sm:text-base tracking-tight truncate">SmartSpend AI</span>
           </div>
 
           <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-full">
@@ -213,7 +213,7 @@ export default function App(){
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{page}</h1>
             <p className="text-sm text-slate-500">Understand your money. Make smarter decisions.</p>
           </div>
-          <div className="flex lg:hidden gap-1.5 overflow-x-auto max-w-full pb-1">
+          <div className="hidden md:flex lg:hidden gap-1.5 overflow-x-auto max-w-full pb-1">
             {nav.map(([n])=>(
               <button key={n} onClick={()=>setPage(n)} className={`px-3 py-1.5 rounded-full text-xs font-medium shrink-0 ${page===n?'bg-emerald-600 text-white':'bg-white/80 text-slate-600 border border-slate-200'}`}>{n}</button>
             ))}
@@ -224,19 +224,19 @@ export default function App(){
 
         {page==='Dashboard'&&(
           <>
-            <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
               {[
                 ['Balance',summary?.balance,Wallet,'bg-gradient-to-br from-emerald-50 via-white to-indigo-50','bg-emerald-100 text-emerald-700'],
-                ['Income',summary?.total_income,TrendingUp,'bg-white/95','bg-mint-100 bg-emerald-100 text-emerald-700'],
+                ['Income',summary?.total_income,TrendingUp,'bg-white/95','bg-emerald-100 text-emerald-700'],
                 ['Expenses',summary?.total_expenses,TrendingDown,'bg-white/95','bg-rose-100 text-rose-700'],
                 ['This month',summary?.monthly_expenses,Target,'bg-white/95','bg-purple-100 text-purple-700'],
               ].map(([n,v,I,cardBg,iconBg]:any,idx:number)=>(
-                <div className={`card-float p-5 ${cardBg}`} style={{animationDelay:`${idx*70}ms`}} key={n}>
-                  <div className="flex justify-between items-center text-slate-500 text-sm">
-                    <span>{n}</span>
-                    <span className={`w-9 h-9 rounded-full flex items-center justify-center ${iconBg}`}><I size={17}/></span>
+                <div className={`card-float p-3.5 sm:p-5 min-w-0 ${cardBg}`} style={{animationDelay:`${idx*70}ms`}} key={n}>
+                  <div className="flex justify-between items-center text-slate-500 text-xs sm:text-sm gap-1">
+                    <span className="truncate">{n}</span>
+                    <span className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}><I size={16}/></span>
                   </div>
-                  <div className="text-2xl font-bold mt-3 tracking-tight"><AnimatedMoney value={v}/></div>
+                  <div className="text-lg sm:text-2xl font-bold mt-2 sm:mt-3 tracking-tight truncate"><AnimatedMoney value={v}/></div>
                 </div>
               ))}
             </div>
@@ -251,14 +251,14 @@ export default function App(){
                       <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500"/>Income</span>
                       <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-indigo-400"/>Expenses</span>
                     </div>
-                    <div key={`${page}-${monthlySeries.length}`} className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 items-end h-44 pt-4">
+                    <div key={`${page}-${monthlySeries.length}`} className="flex items-end justify-between gap-2 h-44 pt-4 overflow-hidden">
                       {monthlySeries.map((m,idx)=>(
-                        <div key={m.month} className="flex flex-col items-center gap-2 h-full justify-end">
-                          <div className="flex items-end gap-1.5 h-32 w-full justify-center">
-                            <div title={`Income: ${money(m.income)}`} className="bar-grow w-4 bg-emerald-500 rounded-t-md" style={{height:`${Math.max(4,Math.round(m.income/maxMonthly*100))}%`,animationDelay:`${idx*75}ms`}}/>
-                            <div title={`Expenses: ${money(m.expense)}`} className="bar-grow w-4 bg-indigo-400 rounded-t-md" style={{height:`${Math.max(4,Math.round(m.expense/maxMonthly*100))}%`,animationDelay:`${idx*75+40}ms`}}/>
+                        <div key={m.month} className="flex flex-col items-center gap-2 h-full justify-end flex-1 min-w-0">
+                          <div className="flex items-end gap-1 h-32 w-full justify-center">
+                            <div title={`Income: ${money(m.income)}`} className="bar-grow w-3 sm:w-4 bg-emerald-500 rounded-t-md" style={{height:`${Math.max(4,Math.round(m.income/maxMonthly*100))}%`,animationDelay:`${idx*75}ms`}}/>
+                            <div title={`Expenses: ${money(m.expense)}`} className="bar-grow w-3 sm:w-4 bg-indigo-400 rounded-t-md" style={{height:`${Math.max(4,Math.round(m.expense/maxMonthly*100))}%`,animationDelay:`${idx*75+40}ms`}}/>
                           </div>
-                          <span className="text-[11px] text-slate-500 font-medium">{m.month}</span>
+                          <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate max-w-full">{m.month}</span>
                         </div>
                       ))}
                     </div>
@@ -445,12 +445,21 @@ export default function App(){
 
       {/* Mobile Bottom Glass Navigation */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 glass-nav rounded-none border-x-0 border-b-0 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around">
-        <button onClick={()=>setPage('Dashboard')} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='Dashboard'?'text-emerald-600 font-semibold':'text-slate-500'}`}><LayoutDashboard size={18}/>Home</button>
-        <button onClick={()=>setPage('Transactions')} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='Transactions'?'text-emerald-600 font-semibold':'text-slate-500'}`}><ArrowLeftRight size={18}/>Txns</button>
+        <button onClick={()=>{setPage('Dashboard');setMoreOpen(false);}} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='Dashboard'?'text-emerald-600 font-semibold':'text-slate-500'}`}><LayoutDashboard size={18}/>Home</button>
+        <button onClick={()=>{setPage('Transactions');setMoreOpen(false);}} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='Transactions'?'text-emerald-600 font-semibold':'text-slate-500'}`}><ArrowLeftRight size={18}/>Txns</button>
         <button onClick={()=>setShow(true)} aria-label="Add transaction" className="w-12 h-12 -mt-5 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center"><Plus size={22}/></button>
-        <button onClick={()=>setPage('Budgets')} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='Budgets'?'text-emerald-600 font-semibold':'text-slate-500'}`}><Target size={18}/>Budgets</button>
-        <button onClick={()=>setPage('AI Assistant')} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='AI Assistant'?'text-emerald-600 font-semibold':'text-slate-500'}`}><Bot size={18}/>AI</button>
+        <button onClick={()=>{setPage('Budgets');setMoreOpen(false);}} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${page==='Budgets'?'text-emerald-600 font-semibold':'text-slate-500'}`}><Target size={18}/>Budgets</button>
+        <button onClick={()=>setMoreOpen(!moreOpen)} className={`flex flex-col items-center p-2 min-w-[44px] text-[10px] ${['Savings Goals','Analytics','AI Assistant','Reports'].includes(page)?'text-emerald-600 font-semibold':'text-slate-500'}`}><Sparkles size={18}/>More</button>
       </nav>
+
+      {moreOpen&&(
+        <div className="md:hidden fixed inset-x-4 bottom-20 z-30 card-float p-3 grid grid-cols-2 gap-2">
+          {['Savings Goals','Analytics','AI Assistant','Reports'].map(p=>(
+            <button key={p} onClick={()=>{setPage(p);setMoreOpen(false);}} className={`p-2.5 rounded-xl text-xs font-semibold text-left ${page===p?'bg-emerald-600 text-white':'bg-white/70 text-slate-700'}`}>{p}</button>
+          ))}
+          {user&&<button onClick={()=>{setMoreOpen(false);logout();}} className="col-span-2 p-2.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 text-center">Logout ({user.name})</button>}
+        </div>
+      )}
 
       {show&&(
         <div className="fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
@@ -458,7 +467,7 @@ export default function App(){
             <h2 className="text-lg font-bold">Add transaction</h2>
             <input className="field" placeholder="Description" value={desc} onChange={e=>setDesc(e.target.value)} required/>
             <input className="field" type="number" step="0.01" placeholder="Amount" value={amt} onChange={e=>setAmt(e.target.value)} required/>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select className="field" value={kind} onChange={e=>setKind(e.target.value)}><option value="expense">Expense</option><option value="income">Income</option></select>
               <select className="field" value={cat} onChange={e=>setCat(e.target.value)}>{cats.map((c:any)=><option key={c.id} value={c.name}>{c.name}</option>)}</select>
             </div>
