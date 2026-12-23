@@ -1,4 +1,6 @@
 @echo off
+
+
 cd /d "%~dp0"
 if not exist backend\.venv\Scripts\python.exe (echo Run setup_windows.bat first & pause & exit /b 1)
 if not exist frontend\node_modules (echo Run setup_windows.bat first & pause & exit /b 1)

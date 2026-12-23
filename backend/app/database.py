@@ -7,7 +7,9 @@ ROOT = Path(__file__).resolve().parents[2]
 raw_url = os.getenv("DATABASE_URL", "").strip()
 if raw_url:
     if raw_url.startswith("postgres://"):
-        raw_url = raw_url.replace("postgres://", "postgresql://", 1)
+        raw_url = raw_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif raw_url.startswith("postgresql://"):
+        raw_url = raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     DB_URL = raw_url
     engine = create_engine(DB_URL, pool_pre_ping=True)
 else:
