@@ -7,19 +7,36 @@ type Tx={id:number;description:string;merchant:string|null;amount:string;kind:st
 const money=(v:any)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(v||0));
 const money2=(v:any)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
 
-function SmartSpendLogo({size=36}:{size?:number}){
+function SmartSpendLogo({size=38,animated=false}:{size?:number;animated?:boolean}){
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="none" className="shrink-0 rounded-[22%]" aria-hidden="true">
       <defs>
-        <linearGradient id="ssLogoGrad" x1="25" y1="80" x2="75" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#10B981"/>
-          <stop offset="100%" stopColor="#14B8A6"/>
+        <linearGradient id="ssBgGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0B1026"/>
+          <stop offset="100%" stopColor="#14143C"/>
+        </linearGradient>
+        <linearGradient id="ssCoinGrad" x1="28" y1="28" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6EE7B7"/>
+          <stop offset="50%" stopColor="#10B981"/>
+          <stop offset="100%" stopColor="#047857"/>
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="22" fill="#14143C"/>
-      <path d="M50 18L67 35H57V54C57 62 50 67 41 67C32 67 27 61 27 54H35C35 57 37 59 41 59C45 59 49 57 49 53V35H39L50 18Z" fill="url(#ssLogoGrad)"/>
-      <path d="M33 44C33 36 40 31 49 31C58 31 63 37 63 44H55C55 41 53 39 49 39C45 39 41 41 41 45V63C41 70 46 74 52 74C58 74 62 70 62 65H70C70 75 62 82 52 82C41 82 33 74 33 63V44Z" fill="url(#ssLogoGrad)"/>
-      <circle cx="66" cy="23" r="4" fill="#FBBF24"/>
+      <rect width="100" height="100" rx="22" fill="url(#ssBgGrad)"/>
+      <g className={animated?'orbit-spin':''}>
+        <circle cx="50" cy="52" r="34" stroke="#14B8A6" strokeWidth="1.8" strokeDasharray="36 14 18 12" opacity="0.8"/>
+        <circle cx="19" cy="40" r="2.2" fill="#6EE7B7"/>
+        <circle cx="77" cy="72" r="2.2" fill="#14B8A6"/>
+      </g>
+      <g className={animated?'coin-flip':''}>
+        <circle cx="50" cy="52" r="24" fill="url(#ssCoinGrad)"/>
+        <circle cx="50" cy="52" r="20" stroke="#A7F3D0" strokeWidth="1.2" opacity="0.65"/>
+        <text x="50" y="61" textAnchor="middle" fill="#06281E" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="26">₹</text>
+      </g>
+      <path className={animated?'chart-draw':''} d="M62 34L70 26L75 30L84 18" stroke="#6EE7B7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <g className={animated?'sparkle-pop':''}>
+        <path d="M78 18H84V24" stroke="#6EE7B7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+        <circle cx="84" cy="18" r="2.5" fill="#A7F3D0"/>
+      </g>
     </svg>
   );
 }
@@ -108,8 +125,8 @@ export default function App(){
     const seen=typeof window!=='undefined'?sessionStorage.getItem('smartspend_splash_done'):'1';
     if(!seen){
       setShowSplash(true);
-      const t1=setTimeout(()=>{setSplashFading(true);sessionStorage.setItem('smartspend_splash_done','1');},1500);
-      const t2=setTimeout(()=>setShowSplash(false),1900);
+      const t1=setTimeout(()=>{setSplashFading(true);sessionStorage.setItem('smartspend_splash_done','1');},1900);
+      const t2=setTimeout(()=>setShowSplash(false),2300);
       return ()=>{clearTimeout(t1);clearTimeout(t2);};
     }
   },[]);
@@ -199,11 +216,11 @@ export default function App(){
   );
 
   const splashNode=showSplash?(
-    <div className={`fixed inset-0 z-50 bg-[#14143C] flex flex-col items-center justify-center p-6 transition-opacity duration-400 ${splashFading?'opacity-0 pointer-events-none':'opacity-100'}`}>
-      <div className="splash-logo mb-5 shadow-2xl"><SmartSpendLogo size={88}/></div>
-      <h1 className="auth-item text-2xl font-bold text-white tracking-tight" style={{animationDelay:'250ms'}}>SmartSpend AI</h1>
-      <p className="auth-item text-xs text-slate-300 mt-1.5" style={{animationDelay:'400ms'}}>Track. Analyse. Save smarter.</p>
-      <div className="w-40 h-1 bg-white/15 rounded-full overflow-hidden mt-6"><div className="splash-bar h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"/></div>
+    <div className={`fixed inset-0 z-50 bg-gradient-to-br from-[#0B1026] to-[#14143C] flex flex-col items-center justify-center p-6 transition-all duration-400 ${splashFading?'opacity-0 scale-105 pointer-events-none':'opacity-100 scale-100'}`}>
+      <div className="mb-5 shadow-2xl"><SmartSpendLogo size={148} animated/></div>
+      <h1 className="auth-item text-2xl font-bold text-white tracking-tight" style={{animationDelay:'400ms'}}>SmartSpend AI</h1>
+      <p className="auth-item text-xs text-slate-300 mt-1.5" style={{animationDelay:'550ms'}}>Track. Analyse. Save smarter.</p>
+      <div className="w-44 h-1 bg-white/15 rounded-full overflow-hidden mt-6"><div className="splash-bar h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"/></div>
     </div>
   ):null;
 
@@ -225,7 +242,7 @@ export default function App(){
       <header className="sticky top-0 z-20 px-4 md:px-8 pt-4 pb-2">
         <div className="max-w-7xl mx-auto glass-nav rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <SmartSpendLogo size={36}/>
+            <SmartSpendLogo size={38}/>
             <span className="font-bold text-sm sm:text-base tracking-tight truncate">SmartSpend AI</span>
           </div>
 
@@ -649,7 +666,7 @@ function AuthView({mode,setMode,err,setErr,onSuccess,call}:any){
       </div>
       <div key={mode} className="card-float auth-card-in p-7 w-full max-w-md">
         <div className="auth-item flex flex-col items-center text-center mb-5" style={{animationDelay:'60ms'}}>
-          <div className="logo-float mb-3 shadow-lg"><SmartSpendLogo size={72}/></div>
+          <div className="logo-float mb-3 shadow-lg"><SmartSpendLogo size={80}/></div>
           <span className="font-bold text-lg tracking-tight">SmartSpend AI</span>
         </div>
         <h1 className="auth-item text-2xl font-bold tracking-tight" style={{animationDelay:'120ms'}}>{mode==='login'?'Welcome back':'Create account'}</h1>
