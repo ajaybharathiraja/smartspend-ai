@@ -30,10 +30,14 @@ body{margin:0;min-height:100vh;background:linear-gradient(135deg,#f3efff 0%,#eef
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes shakeOnce{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @keyframes autofillGlow{0%{box-shadow:0 0 0 3px rgba(8,127,91,.35)}100%{box-shadow:0 0 0 0 rgba(8,127,91,0)}}
+@keyframes splashLogoIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes splashBarFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.splash-logo{animation:splashLogoIn .55s cubic-bezier(.22,1,.36,1) both}
+.splash-bar{transform-origin:left;animation:splashBarFill 1.2s cubic-bezier(.22,1,.36,1) .25s both}
 .blob-float{animation:blobFloat 16s ease-in-out infinite}
 .auth-card-in{animation:authCardIn .6s cubic-bezier(.22,1,.36,1) both}
 .auth-item{animation:authItemIn .45s cubic-bezier(.22,1,.36,1) both}
 .logo-float{animation:logoFloat 4s ease-in-out infinite}
 .shake-once{animation:shakeOnce .38s ease-in-out}
 .autofill-glow{animation:autofillGlow .75s ease-out}
-@media (prefers-reduced-motion:reduce){.card-float,.primary,.bar-grow,.bar-fill-x,.msg-in,.typing-dot,.blob-float,.auth-card-in,.auth-item,.logo-float,.shake-once,.autofill-glow{transition:none!important;animation:none!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){.card-float,.primary,.bar-grow,.bar-fill-x,.msg-in,.typing-dot,.blob-float,.auth-card-in,.auth-item,.logo-float,.shake-once,.autofill-glow,.splash-logo,.splash-bar{transition:none!important;animation:none!important;transform:none!important}}

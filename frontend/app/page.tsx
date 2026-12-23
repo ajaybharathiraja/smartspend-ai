@@ -7,6 +7,23 @@ type Tx={id:number;description:string;merchant:string|null;amount:string;kind:st
 const money=(v:any)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(v||0));
 const money2=(v:any)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
 
+function SmartSpendLogo({size=36}:{size?:number}){
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" fill="none" className="shrink-0 rounded-[22%]" aria-hidden="true">
+      <defs>
+        <linearGradient id="ssLogoGrad" x1="25" y1="80" x2="75" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981"/>
+          <stop offset="100%" stopColor="#14B8A6"/>
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" rx="22" fill="#14143C"/>
+      <path d="M50 18L67 35H57V54C57 62 50 67 41 67C32 67 27 61 27 54H35C35 57 37 59 41 59C45 59 49 57 49 53V35H39L50 18Z" fill="url(#ssLogoGrad)"/>
+      <path d="M33 44C33 36 40 31 49 31C58 31 63 37 63 44H55C55 41 53 39 49 39C45 39 41 41 41 45V63C41 70 46 74 52 74C58 74 62 70 62 65H70C70 75 62 82 52 82C41 82 33 74 33 63V44Z" fill="url(#ssLogoGrad)"/>
+      <circle cx="66" cy="23" r="4" fill="#FBBF24"/>
+    </svg>
+  );
+}
+
 function AnimatedMoney({value}:{value:any}){
   const target=Number(value||0);
   const [disp,setDisp]=useState(0);
@@ -54,6 +71,7 @@ const CAT_ICON:Record<string,any>={
 
 export default function App(){
   const [user,setUser]=useState<{id:number;name:string;email:string}|null>(null),[authChecked,setAuthChecked]=useState(false),[authMode,setAuthMode]=useState<'login'|'register'>('login'),[authErr,setAuthErr]=useState(''),[moreOpen,setMoreOpen]=useState(false);
+  const [showSplash,setShowSplash]=useState(false),[splashFading,setSplashFading]=useState(false);
   const [page,setPage]=useState('Dashboard'),[summary,setSummary]=useState<any>(null),[tx,setTx]=useState<Tx[]>([]),[budgets,setBudgets]=useState<any[]>([]),[goals,setGoals]=useState<any[]>([]),[cats,setCats]=useState<any[]>([]),[notes,setNotes]=useState<any[]>([]),[analytics,setAnalytics]=useState<any[]>([]),[error,setError]=useState(''),[search,setSearch]=useState(''),[catFilter,setCatFilter]=useState('All');
   const [show,setShow]=useState(false),[desc,setDesc]=useState(''),[amt,setAmt]=useState(''),[kind,setKind]=useState('expense'),[cat,setCat]=useState('Food'),[day,setDay]=useState(new Date().toISOString().slice(0,10));
   const [chat,setChat]=useState(''),[chatHistory,setChatHistory]=useState<{role:'user'|'assistant',text:string,agent?:string,error?:boolean}[]>([]),[aiLoading,setAiLoading]=useState(false);
@@ -86,6 +104,15 @@ export default function App(){
       setSummary(s);setTx(t);setBudgets(b);setGoals(g);setCats(c);setNotes(n);setAnalytics(a);
     }catch(e:any){setError(e.message||'Backend unavailable')}
   }
+  useEffect(()=>{
+    const seen=typeof window!=='undefined'?sessionStorage.getItem('smartspend_splash_done'):'1';
+    if(!seen){
+      setShowSplash(true);
+      const t1=setTimeout(()=>{setSplashFading(true);sessionStorage.setItem('smartspend_splash_done','1');},1500);
+      const t2=setTimeout(()=>setShowSplash(false),1900);
+      return ()=>{clearTimeout(t1);clearTimeout(t2);};
+    }
+  },[]);
   useEffect(()=>{
     const token=typeof window!=='undefined'?localStorage.getItem('smartspend_token'):null;
     if(!token){setAuthChecked(true);return;}
@@ -171,11 +198,21 @@ export default function App(){
     </>
   );
 
-  if(!authChecked)return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading SmartSpend AI...</div>;
-  if(!user)return <AuthView mode={authMode} setMode={(m:any)=>{setAuthMode(m);setAuthErr('')}} err={authErr} setErr={setAuthErr} onSuccess={(u:any,t:string)=>{localStorage.setItem('smartspend_token',t);setUser(u);load();}} call={call}/>;
+  const splashNode=showSplash?(
+    <div className={`fixed inset-0 z-50 bg-[#14143C] flex flex-col items-center justify-center p-6 transition-opacity duration-400 ${splashFading?'opacity-0 pointer-events-none':'opacity-100'}`}>
+      <div className="splash-logo mb-5 shadow-2xl"><SmartSpendLogo size={88}/></div>
+      <h1 className="auth-item text-2xl font-bold text-white tracking-tight" style={{animationDelay:'250ms'}}>SmartSpend AI</h1>
+      <p className="auth-item text-xs text-slate-300 mt-1.5" style={{animationDelay:'400ms'}}>Track. Analyse. Save smarter.</p>
+      <div className="w-40 h-1 bg-white/15 rounded-full overflow-hidden mt-6"><div className="splash-bar h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"/></div>
+    </div>
+  ):null;
+
+  if(!authChecked)return <>{splashNode}<div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading SmartSpend AI...</div></>;
+  if(!user)return <>{splashNode}<AuthView mode={authMode} setMode={(m:any)=>{setAuthMode(m);setAuthErr('')}} err={authErr} setErr={setAuthErr} onSuccess={(u:any,t:string)=>{localStorage.setItem('smartspend_token',t);setUser(u);load();}} call={call}/></>;
 
   return (
     <div className="min-h-screen pb-28 md:pb-10 relative">
+      {splashNode}
       {/* Soft Blurred Pastel Orbs for Glassmorphism */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-purple-300/35 blur-3xl"/>
@@ -188,7 +225,7 @@ export default function App(){
       <header className="sticky top-0 z-20 px-4 md:px-8 pt-4 pb-2">
         <div className="max-w-7xl mx-auto glass-nav rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0"><Sparkles size={18}/></div>
+            <SmartSpendLogo size={36}/>
             <span className="font-bold text-sm sm:text-base tracking-tight truncate">SmartSpend AI</span>
           </div>
 
@@ -611,8 +648,8 @@ function AuthView({mode,setMode,err,setErr,onSuccess,call}:any){
         <div className="blob-float absolute -bottom-20 right-1/4 w-72 h-72 rounded-full bg-orange-200/35 blur-3xl" style={{animationDuration:'20s'}}/>
       </div>
       <div key={mode} className="card-float auth-card-in p-7 w-full max-w-md">
-        <div className="auth-item flex items-center gap-2.5 mb-5" style={{animationDelay:'60ms'}}>
-          <div className="logo-float w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm"><Sparkles size={18}/></div>
+        <div className="auth-item flex flex-col items-center text-center mb-5" style={{animationDelay:'60ms'}}>
+          <div className="logo-float mb-3 shadow-lg"><SmartSpendLogo size={72}/></div>
           <span className="font-bold text-lg tracking-tight">SmartSpend AI</span>
         </div>
         <h1 className="auth-item text-2xl font-bold tracking-tight" style={{animationDelay:'120ms'}}>{mode==='login'?'Welcome back':'Create account'}</h1>
